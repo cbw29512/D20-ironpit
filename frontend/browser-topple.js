@@ -23,8 +23,8 @@
       if (!Number.isInteger(modifier)) throw new Error(`Topple attack ${attack.id || attack.name} requires an explicit attack ability modifier.`);
       const dc = 8 + modifier + proficiencyBonus(attacker.state.template.level);
       const save = S().resolveSavingThrow(target.state, "constitution", dc);
-      if (!save.succeeded) target.state.active_effect_ids.push("prone");
-      return { saveRoll: save.roll, saveDc: dc, saveSucceeded: save.succeeded, applied: !save.succeeded };
+      const applied = !save.succeeded && window.IRON_PIT_BROWSER_CONDITION_RULES.applyProne(target.state);
+      return { saveRoll: save.roll, saveDc: dc, saveSucceeded: save.succeeded, applied };
     } catch (error) {
       console.error("Topple mastery resolution failed.", error);
       throw error;

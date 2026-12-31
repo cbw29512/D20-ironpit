@@ -24,6 +24,7 @@ window.IRON_PIT_BROWSER_STATE = {
     state.movement_remaining_ft = 0;
   },
 };
+load("browser-condition-rules.js");
 load("browser-timed-conditions.js");
 load("browser-ongoing-spell-control.js");
 

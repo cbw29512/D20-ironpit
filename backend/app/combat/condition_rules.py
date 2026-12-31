@@ -4,6 +4,7 @@ from app.combat.condition_immunity import condition_is_immune
 from app.domain.models import CombatantState
 from app.domain.modifiers import ModifierKind
 
+PRONE = "prone"
 BLINDED = "blinded"
 INVISIBLE = "invisible"
 INCAPACITATED = "incapacitated"
@@ -31,6 +32,19 @@ def has_condition(state: CombatantState, condition_id: str, *, setup=None) -> bo
             for effect in timed
         )
     return not condition_is_immune(state, condition_id, setup=setup)
+
+
+def apply_prone(state: CombatantState) -> bool:
+    """Apply persistent Prone once, respecting current immunity.
+
+    True means accepted (including an already-prone target). Callers own
+    source-specific eligibility, save, action cost and event label.
+    """
+    if condition_is_immune(state, PRONE):
+        return False
+    if PRONE not in state.active_effect_ids:
+        state.active_effect_ids.append(PRONE)
+    return True
 
 
 def invisibility_benefits_suppressed(state: CombatantState) -> bool:

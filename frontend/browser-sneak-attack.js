@@ -78,8 +78,8 @@
     }
     const dc = 8 + Math.floor((dexterity - 10) / 2) + 2 + Math.floor((level - 1) / 4);
     const save = S().resolveSavingThrow(defender, "dexterity", dc);
-    const applied = !save.succeeded && !defender.active_effect_ids.includes("prone");
-    if (applied) defender.active_effect_ids.push("prone");
+    const applied = !save.succeeded && !defender.active_effect_ids.includes("prone")
+      && window.IRON_PIT_BROWSER_CONDITION_RULES.applyProne(defender);
     return { saveRoll: save.roll, saveDc: dc, saveSucceeded: save.succeeded, applied };
   }
 
