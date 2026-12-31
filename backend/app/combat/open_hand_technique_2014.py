@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 from app.combat.condition_immunity import condition_is_immune
+from app.combat.condition_rules import apply_prone
 from app.combat.dice import DiceProvider
 from app.combat.saving_throw_rolls import resolve_saving_throw
 from app.content.character_math import proficiency_bonus
@@ -38,8 +39,7 @@ def resolve_open_hand_technique(
         dc = 8 + proficiency_bonus(level) + scores.modifier("wisdom")
         roll, succeeded = resolve_saving_throw(target.state, "dexterity", dc, dice)
         applied: list[str] = []
-        if not succeeded:
-            target.state.active_effect_ids.append("prone")
+        if not succeeded and apply_prone(target.state):
             applied.append("prone")
         return BattleEvent(
             sequence=sequence,
@@ -58,7 +58,7 @@ def resolve_open_hand_technique(
             animation="prone",
             description=(
                 f"{state.template.name} uses Open Hand Technique; "
-                f"{target.state.template.name} {'keeps footing' if succeeded else 'falls Prone'}."
+                f"{target.state.template.name} {'keeps footing' if not applied else 'falls Prone'}."
             ),
         )
     except Exception:

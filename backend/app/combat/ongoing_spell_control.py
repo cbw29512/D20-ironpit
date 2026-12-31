@@ -27,11 +27,9 @@ def resolve_fall_prone_end_turn(
                    if item.turn_behavior == "fall_prone_end_turn"]
         if not effects or state.is_dead or state.is_unconscious:
             return None
-        from app.combat.condition_immunity import condition_is_immune
+        from app.combat.condition_rules import apply_prone
         from app.combat.state import terminate_turn
-        prone_applied = not condition_is_immune(state, "prone")
-        if prone_applied and "prone" not in state.active_effect_ids:
-            state.active_effect_ids.append("prone")
+        prone_applied = apply_prone(state)
         terminate_turn(state, "compelled-fall-prone-end-turn")
         effect = effects[0]
         source_name = (effect.source_effect_id or effect.effect_id).replace("-", " ").title()

@@ -14,6 +14,7 @@ for (const htmlPath of [path.join(__dirname, "index.html"), path.join(__dirname,
   assert.ok(html.indexOf("browser-sneak-attack.js") < html.indexOf("browser-rolls.js"), "Sneak Attack must load before damage rolls");
 }
 
+load("browser-condition-rules.js");
 load("browser-timed-conditions.js");
 load("browser-sneak-attack.js");
 load("browser-rolls.js");
@@ -58,8 +59,8 @@ const ineligible = { ...attack, id: "test-club", name: "Club", sneakAttackEligib
 
 {
   const attacker = { combatant_id: "rogue", side: "heroes", state: rogue() };
-  const ally = { combatant_id: "fighter", side: "heroes", state: { is_alive: true, is_dead: false, current_hp: 10, is_unconscious: false } };
-  const downAlly = { combatant_id: "cleric", side: "heroes", state: { is_alive: true, is_dead: false, current_hp: 0, is_unconscious: true } };
+  const ally = { combatant_id: "fighter", side: "heroes", state: { is_alive: true, is_dead: false, current_hp: 10, is_unconscious: false, active_effect_ids: [], template: {} } };
+  const downAlly = { combatant_id: "cleric", side: "heroes", state: { is_alive: true, is_dead: false, current_hp: 0, is_unconscious: true, active_effect_ids: [], template: {} } };
   assert.equal(window.IRON_PIT_BROWSER_SNEAK_ATTACK.allyAvailable(attacker, { heroes: [attacker, ally], monsters: [] }), true,
     "Iron Pit treats any other active ally as the adjacent-ally Sneak Attack path");
   assert.equal(window.IRON_PIT_BROWSER_SNEAK_ATTACK.allyAvailable(attacker, { heroes: [attacker, downAlly], monsters: [] }), false);

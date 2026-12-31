@@ -12,6 +12,15 @@
     return !I().immune(state, id, null, { setup });
   }
 
+  // Callers retain triggers, saves and cost; one physical condition writer.
+  function applyProne(state) {
+    const immunity = window.IRON_PIT_BROWSER_CONDITION_IMMUNITY?.immune;
+    if (!immunity) throw new Error("Prone requires universal condition immunity.");
+    if (immunity(state, "prone")) return false;
+    if (!state.active_effect_ids.includes("prone")) state.active_effect_ids.push("prone");
+    return true;
+  }
+
   function hasSourceOwnedCondition(state, id, sourceId, setup = null) {
     try {
       if (!sourceId || !has(state, id, setup)) return false;
@@ -137,7 +146,7 @@
     || (state.template.ruleset === "2014" && has(state, "stunned"));
 
   window.IRON_PIT_BROWSER_CONDITION_RULES = {
-    attackAdvantage, autoCritical, autoFailStrDex, canSee, effectiveSenseRangeFt, has, hasSourceOwnedCondition,
+    applyProne, attackAdvantage, autoCritical, autoFailStrDex, canSee, effectiveSenseRangeFt, has, hasSourceOwnedCondition,
     incapacitated, invisibilitySuppressed, senseIsSuppressed, sourceSenseRangeFt, speedZero,
     suppressAttackAdvantage, visibilityDistanceFt,
   };

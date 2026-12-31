@@ -4,7 +4,7 @@ import logging
 
 from app.combat.ability_score_reduction import ability_modifier_delta
 from app.combat.barbarian import rage_active
-from app.combat.condition_rules import automatically_fails_strength_dexterity_save
+from app.combat.condition_rules import automatically_fails_strength_dexterity_save, has_condition
 from app.combat.danger_sense import danger_sense_advantage
 from app.combat.defensive_modifier_rules import (
     consume_saving_throw_modifiers,
@@ -24,7 +24,7 @@ from app.combat.grapple import RESTRAINED_EFFECT_ID
 from app.combat.timed_ability_d20 import timed_ability_d20_disadvantage_sources
 from app.combat.grapple_check_save_disadvantage import grapple_check_save_disadvantage_sources
 from app.combat.modifier_stack import apply_d20_bonus_dice, saving_throw_flat_bonus
-from app.combat.rolls import roll_d20
+from app.combat.rolls import resolve_roll_mode, roll_d20
 from app.combat.saving_throw_minimum import apply_saving_throw_minimum
 from app.combat.saving_throw_traits import sure_footed_advantage
 from app.domain.encounters import EncounterCombatant, EncounterSetup
@@ -63,11 +63,9 @@ def saving_throw_mode(
                 if member is not None else 0
             )
         )
-        if ability == "dexterity" and RESTRAINED_EFFECT_ID in state.active_effect_ids:
+        if ability == "dexterity" and has_condition(state, RESTRAINED_EFFECT_ID, setup=setup):
             disadvantage += 1
-        if (advantage > 0) == (disadvantage > 0):
-            return RollMode.NORMAL
-        return RollMode.ADVANTAGE if advantage else RollMode.DISADVANTAGE
+        return resolve_roll_mode(advantage, disadvantage)
     except Exception as exc:
         logger.exception("Failed to resolve saving-throw mode for %s.", state.template.name)
         raise RuntimeError("Saving-throw mode could not be resolved.") from exc

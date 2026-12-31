@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.combat.condition_immunity import condition_is_immune
+from app.combat.condition_rules import apply_prone
 from app.combat.saving_throw_rolls import resolve_saving_throw
 from app.combat.timed_conditions import apply_timed_condition
 from app.content.character_math import proficiency_bonus
@@ -95,10 +96,8 @@ def resolve_trip(
         raise ValueError("Cunning Strike requires certified ability scores and level.")
     dc = 8 + scores.modifier("dexterity") + proficiency_bonus(level)
     save_roll, succeeded = resolve_saving_throw(defender, "dexterity", dc, dice)
-    applied = False
-    if not succeeded and PRONE_EFFECT_ID not in defender.active_effect_ids:
-        defender.active_effect_ids.append(PRONE_EFFECT_ID)
-        applied = True
+    applied = (not succeeded and PRONE_EFFECT_ID not in defender.active_effect_ids
+               and apply_prone(defender))
     return CunningStrikeTripResolution(save_roll, dc, succeeded, applied)
 
 

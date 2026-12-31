@@ -58,12 +58,12 @@
       if (!actor.state.template.open_hand_technique || target.state.current_hp <= 0
           || target.state.active_effect_ids.includes("prone") || I().immune(target.state, "prone")) return null;
       const dc = monkDc(actor.state), save = V().resolveSavingThrow(target.state, "dexterity", dc), applied = [];
-      if (!save.succeeded) { target.state.active_effect_ids.push("prone"); applied.push("prone"); }
+      if (!save.succeeded && window.IRON_PIT_BROWSER_CONDITION_RULES.applyProne(target.state)) applied.push("prone");
       return { sequence, round_number: round, event_type: "feature", actor_id: actor.combatant_id,
         actor_name: actor.state.template.name, target_id: target.combatant_id, target_name: target.state.template.name,
         saving_throw_roll: save.roll, save_ability: "dexterity", save_dc: dc, save_succeeded: save.succeeded,
         applied_condition_ids: applied, feature_id: "open-hand-technique", animation: "prone",
-        description: `${actor.state.template.name} uses Open Hand Technique; ${target.state.template.name} ${save.succeeded ? "keeps footing" : "falls Prone"}.` };
+        description: `${actor.state.template.name} uses Open Hand Technique; ${target.state.template.name} ${applied.length ? "falls Prone" : "keeps footing"}.` };
     } catch (error) { console.error("Browser Open Hand Technique failed", { actor: actor?.combatant_id, error }); throw error; }
   }
 

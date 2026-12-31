@@ -11,12 +11,7 @@
       const effects = (state.timed_effects || [])
         .filter((effect) => effect.turn_behavior === "fall_prone_end_turn");
       if (!effects.length || state.is_dead || state.is_unconscious) return null;
-      const immune = window.IRON_PIT_BROWSER_CONDITION_IMMUNITY?.immune;
-      if (!immune) throw new Error("Generic Prone immunity resolver is unavailable.");
-      const proneApplied = !immune(state, "prone");
-      if (proneApplied && !state.active_effect_ids.includes("prone")) {
-        state.active_effect_ids.push("prone");
-      }
+      const proneApplied = window.IRON_PIT_BROWSER_CONDITION_RULES.applyProne(state);
       if (!window.IRON_PIT_BROWSER_STATE?.terminateTurn) {
         throw new Error("Generic turn-ending state resolver is unavailable.");
       }

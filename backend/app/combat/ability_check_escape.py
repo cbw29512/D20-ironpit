@@ -6,7 +6,7 @@ from app.combat.ability_checks import ability_check_roll_mode, resolve_ability_c
 from app.combat.action_economy import is_available, spend
 from app.combat.condition_rules import has_condition
 from app.combat.ability_score_reduction import ability_modifier_delta
-from app.combat.exhaustion import ability_check_disadvantage_sources, d20_modifier
+from app.combat.exhaustion import d20_modifier
 from app.combat.rolls import roll_d20
 from app.combat.timed_condition_lifecycle import remove_effect_instance
 from app.domain.encounters import EncounterCombatant, EncounterSetup
@@ -14,7 +14,6 @@ from app.domain.models import BattleEvent, CombatantState, TimedEffect
 
 logger = logging.getLogger(__name__)
 FRIGHTENED_EFFECT_ID = "frightened"
-POISONED_EFFECT_ID = "poisoned"
 
 
 def escape_check_effects(state: CombatantState) -> list[TimedEffect]:
@@ -60,15 +59,12 @@ def resolve_escape_check(
         dc = effect.escape_check_dc
         if ability is None or dc is None:
             raise ValueError(f"{actor.state.template.name} escape check is missing ability or DC.")
-        disadvantage = ability_check_disadvantage_sources(actor.state, ability)
-        disadvantage += int(
-            has_condition(actor.state, POISONED_EFFECT_ID)
-            or has_condition(actor.state, FRIGHTENED_EFFECT_ID, setup=setup)
-        )
+        disadvantage = int(has_condition(actor.state, FRIGHTENED_EFFECT_ID, setup=setup))
         mode = ability_check_roll_mode(
             actor.state,
             ability=ability,
             disadvantage_sources=disadvantage,
+            setup=setup,
         )
         check = roll_d20(dice, ability_check_bonus(actor.state, ability) + d20_modifier(actor.state), mode)
         check, success = resolve_ability_check_outcome(

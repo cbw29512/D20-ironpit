@@ -789,6 +789,8 @@ jobs:
           node frontend/browser-graze.test.cjs
           node frontend/browser-slow.test.cjs
           node frontend/browser-topple.test.cjs
+          node frontend/browser-shared-prone-writer.test.cjs
+          node frontend/browser-universal-condition-d20.test.cjs
           node frontend/browser-on-hit-condition-save.test.cjs
           node frontend/browser-on-hit-persistent-curse.test.cjs
           node frontend/browser-on-hit-start-turn-damage-condition.test.cjs
