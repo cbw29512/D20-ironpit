@@ -42,8 +42,18 @@
       const timed = (window.IRON_PIT_BROWSER_TIMED_CONTROL?.abilityD20Disadvantage(state, options.ability) || 0)
         + (window.IRON_PIT_BROWSER_TIMED_CONTROL?.abilityCheckDisadvantage(state) || 0);
       const held = window.IRON_PIT_BROWSER_GRAPPLE?.checkSaveDisadvantage?.(state, options.ability) || 0;
+      // The universal condition query handles existing source-specific immunity.
+      const conditions = window.IRON_PIT_BROWSER_CONDITION_RULES;
+      if (!conditions?.has && (state.active_effect_ids?.includes("poisoned")
+          || state.template?.innate_condition_ids?.includes("poisoned")))
+        throw new Error("Poisoned ability checks require universal condition rules.");
+      const poison = Number(Boolean(conditions?.has?.(state, "poisoned", options.setup)));
+      const exhaustion = window.IRON_PIT_BROWSER_EXHAUSTION;
+      if (!exhaustion?.abilityCheckDisadvantage && state.template.ruleset === "2014" && state.exhaustion_level > 0)
+        throw new Error("2014 ability checks require universal exhaustion rules.");
+      const exhausted = exhaustion?.abilityCheckDisadvantage(state) || 0;
       return window.IRON_PIT_BROWSER_ROLLS.modeFromSources(
-        advantageSources + generic + sourceAdvantage, disadvantageSources + context + zoneSight + timed + held,
+        advantageSources + generic + sourceAdvantage, disadvantageSources + context + zoneSight + timed + held + poison + exhausted,
       );
     } catch (error) {
       console.error("Browser ability-check roll mode failed", { combatant: state?.template?.name, error });

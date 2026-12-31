@@ -8,6 +8,8 @@ from app.combat.d20_bonus_dice import (
     apply_resource_backed_d20_bonus_if_useful,
 )
 from app.combat.d20_outcome_adjustments import apply_resource_backed_d20_outcome_adjustment_if_useful
+from app.combat.condition_rules import has_condition
+from app.combat.exhaustion import ability_check_disadvantage_sources
 from app.combat.dice import DiceProvider
 from app.combat.failed_d20_test_override import apply_failed_d20_test_override
 from app.combat.environment_contexts import environment_context_disadvantage_sources
@@ -70,7 +72,10 @@ def ability_check_roll_mode(
         ))
         return resolve_roll_mode(
             advantage_sources + timed_advantage + d20_test_advantage_sources(state),
-            disadvantage_sources + context_disadvantage + timed_ability_check_disadvantage_sources(state),
+            disadvantage_sources + context_disadvantage
+            + ability_check_disadvantage_sources(state, ability)
+            + timed_ability_check_disadvantage_sources(state)
+            + int(has_condition(state, "poisoned", setup=setup)),
         )
     except Exception as exc:
         logger.exception("Failed to resolve ability-check roll mode for %s.", state.template.name)
